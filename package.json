@@ -1,0 +1,28 @@
+{
+  "name": "researcher",
+  "version": "0.1.0",
+  "description": "Agentic web search agent (Search-o1 pattern). Thinks, searches, reads, and synthesizes.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Agents4Life/researcher.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "researcher": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "NODE_NO_WARNINGS=1 tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.3"
+  }
+}
