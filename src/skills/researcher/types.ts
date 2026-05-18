@@ -87,4 +87,4 @@ export type AgentAction =
   | { action: 'read'; url: string }
   | { action: 'answer'; answer: string; sources: Array<{ title: string; url: string }> };
 
-export const ACTION_PARSE_REGEX = /\{[\s\S]*"action"\s*:\s*"(search|read|answer)"[\s\S]*\}/;
+export const ACTION_PARSE_REGEX = /\{[^{}]{0,5000}"action"\s*:\s*"(?:search|read|answer)"[^{}]{0,5000}\}/;

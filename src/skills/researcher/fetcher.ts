@@ -6,6 +6,7 @@
  */
 
 import type { FetcherConfig, FetchedPage } from './types.js';
+import { isSafeUrl } from '../../security.js';
 
 const DEFAULT_MAX_CHARS = 8000;
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -63,6 +64,9 @@ export const createFetcher = (config: FetcherConfig = {}) => {
   const userAgent = config.userAgent ?? DEFAULT_USER_AGENT;
 
   const fetchPage = async (url: string): Promise<FetchedPage> => {
+    if (!isSafeUrl(url)) {
+      return { url, title: '', content: '[Blocked: private/disallowed URL]', totalChars: 0 };
+    }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
 

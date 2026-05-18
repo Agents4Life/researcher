@@ -48,12 +48,18 @@ let maxPages = 8;
 let verbose = false;
 let modelOverride: string | undefined;
 
+const parsePositiveInt = (value: string | undefined, min: number, max: number, fallback: number): number => {
+  if (value === undefined) return fallback;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= min && n <= max ? Math.floor(n) : fallback;
+};
+
 for (let i = 0; i < args.length; i++) {
   switch (args[i]) {
-    case '--format': format = args[++i] as 'txt' | 'json'; break;
-    case '--max-iterations': maxIterations = Number(args[++i]); break;
-    case '--max-searches': maxSearches = Number(args[++i]); break;
-    case '--max-pages': maxPages = Number(args[++i]); break;
+    case '--format': { const f = args[++i]; format = (f === 'txt' || f === 'json') ? f : 'txt'; break; }
+    case '--max-iterations': maxIterations = parsePositiveInt(args[++i], 1, 20, 6); break;
+    case '--max-searches': maxSearches = parsePositiveInt(args[++i], 1, 20, 4); break;
+    case '--max-pages': maxPages = parsePositiveInt(args[++i], 1, 50, 8); break;
     case '--model': modelOverride = args[++i]; break;
     case '--verbose': verbose = true; break;
     default: query += (query ? ' ' : '') + args[i]; break;

@@ -3,6 +3,7 @@
  */
 
 import type { SearchProviderConfig, WebSearchResponse, WebSearchResult } from './types.js';
+import { isAllowedLocalUrl } from '../../security.js';
 
 // ---------------------------------------------------------------------------
 // Brave Search
@@ -55,6 +56,9 @@ const searchSearXNG = async (
   config: SearchProviderConfig,
 ): Promise<WebSearchResponse> => {
   const baseUrl = config.baseUrl ?? process.env.SEARXNG_BASE_URL ?? 'http://127.0.0.1:8888';
+  if (!isAllowedLocalUrl(baseUrl)) {
+    throw new Error(`SearXNG base URL not allowed: ${baseUrl}`);
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), config.timeoutMs ?? 10_000);
 

@@ -21,9 +21,12 @@ import { loadYamlConfig } from './config-loader.js';
 
 const yamlConfig = loadYamlConfig();
 
+const MAX_TIMEOUT_MS = 120_000;
+
 const safeTimeout = (raw: unknown, fallback: number): number => {
   const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? n : fallback;
+  const capped = Math.min(fallback, MAX_TIMEOUT_MS);
+  return Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), MAX_TIMEOUT_MS) : capped;
 };
 
 export const defaultLlmConfig: LlmConfig = {
@@ -33,7 +36,7 @@ export const defaultLlmConfig: LlmConfig = {
   ],
   model: process.env.OLLAMA_MODEL ?? yamlConfig?.llm?.primary?.model ?? 'qwen3.5:4b',
   fallbackModel: process.env.OLLAMA_FALLBACK_MODEL ?? yamlConfig?.llm?.fallback?.model ?? 'llama3.1:8b',
-  timeoutMs: safeTimeout(process.env.OLLAMA_TIMEOUT_MS, safeTimeout(yamlConfig?.llm?.timeout_ms, 600000)),
+  timeoutMs: safeTimeout(process.env.OLLAMA_TIMEOUT_MS, safeTimeout(yamlConfig?.llm?.timeout_ms, 60_000)),
 };
 
 const withTimeout = async <T>(operation: (signal: AbortSignal) => Promise<T>, timeoutMs: number) => {

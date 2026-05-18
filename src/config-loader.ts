@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { ALLOWED_ENV_VARS } from './security.js';
 
 export type RawYamlConfig = {
   vault?: { path?: string; raw_dir?: string; wiki_dir?: string; reports_dir?: string };
@@ -65,8 +66,9 @@ const parseYamlWithSubSections = (content: string): RawYamlConfig => {
       }
 
       // Resolve env var references like ${VAR_NAME}
-      const envMatch = value.match(/^\$\{(.+)\}$/);
+      const envMatch = value.match(/^\$\{([A-Z_][A-Z0-9_]*)\}$/);
       if (envMatch) {
+        if (!ALLOWED_ENV_VARS.has(envMatch[1])) continue;
         value = process.env[envMatch[1]] ?? '';
       }
 
@@ -113,7 +115,9 @@ const parseYamlWithSubSections = (content: string): RawYamlConfig => {
  * Returns null if file doesn't exist or can't be parsed.
  */
 export const loadVaultLocalConfig = (vaultPath: string): RawYamlConfig | null => {
-  const configPath = join(vaultPath, 'configs', 'librarian.yaml');
+  const resolved = resolve(vaultPath);
+  if (resolved.includes('..')) return null;
+  const configPath = join(resolved, 'configs', 'librarian.yaml');
   return loadYamlConfig(configPath);
 };
 
